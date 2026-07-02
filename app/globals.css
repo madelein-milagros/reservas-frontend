@@ -1,16 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #55a3a5;
-  --color-primary-light: #87bead;
-  --color-dark: #283656;
-  --color-accent: #552151;
-  --color-rose: #ae8393;
+  --color-primary: #F36B9A; /* Rosa medio */
+  --color-primary-light: #FCAAB8; /* Rosa claro */
+  --color-dark: #3a1023; /* Tono oscuro ajustado para texto (contraste > 4.5:1) basado en la paleta */
+  --color-accent: #F12394; /* Fucsia intenso */
+  --color-rose: #FCA5A9; /* Rosa suave */
+  --color-malva: #BA6185; /* Malva adicional por si se requiere */
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-fade-in: fade-in 0.3s ease-out forwards;
+  --animate-slide-up: slide-up 0.4s ease-out forwards;
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 body {
   background-color: #f8f9fb;
   color: var(--color-dark);
+}
+
+/* Scrollbar styling for a premium feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary-light);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* Custom styles for tables */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }

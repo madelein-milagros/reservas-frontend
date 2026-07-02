@@ -14,6 +14,19 @@ import {
   actualizarServicio,
   eliminarServicio,
 } from "../lib/api";
+import { 
+  Users, 
+  LayoutList, 
+  AlertCircle, 
+  Plus, 
+  Trash2, 
+  Search, 
+  Mail, 
+  ShieldCheck, 
+  Clock, 
+  DollarSign, 
+  Power 
+} from "lucide-react";
 
 type Usuario = {
   id: number;
@@ -48,31 +61,41 @@ export default function AdminPage() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 bg-gray-50 px-6 py-10">
-        <div className="max-w-5xl mx-auto">
-          <h1 className="text-2xl font-bold text-dark mb-1">Panel de Administrador</h1>
-          <p className="text-gray-500 mb-6">Gestiona usuarios y servicios del sistema.</p>
+      <main className="flex-1 bg-gray-50/50 px-6 py-10 min-h-[calc(100vh-73px)]">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-8 animate-fade-in">
+            <h1 className="text-3xl font-extrabold text-dark mb-2 tracking-tight">Panel de Administrador</h1>
+            <p className="text-gray-500 text-lg">Gestiona usuarios y servicios del sistema.</p>
+          </div>
 
-          <div className="flex gap-2 mb-6">
+          <div className="flex gap-2 mb-8 bg-gray-200/50 p-1.5 rounded-xl w-fit animate-fade-in">
             <button
               onClick={() => setTab("usuarios")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition ${
-                tab === "usuarios" ? "bg-primary text-white" : "bg-white text-gray-500 border border-gray-200"
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
+                tab === "usuarios" 
+                  ? "bg-white text-primary shadow-sm" 
+                  : "text-gray-500 hover:text-dark hover:bg-gray-200/50"
               }`}
             >
+              <Users className="w-4 h-4" />
               Usuarios
             </button>
             <button
               onClick={() => setTab("servicios")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition ${
-                tab === "servicios" ? "bg-primary text-white" : "bg-white text-gray-500 border border-gray-200"
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
+                tab === "servicios" 
+                  ? "bg-white text-primary shadow-sm" 
+                  : "text-gray-500 hover:text-dark hover:bg-gray-200/50"
               }`}
             >
+              <LayoutList className="w-4 h-4" />
               Servicios
             </button>
           </div>
 
-          {tab === "usuarios" ? <GestionUsuarios token={token!} /> : <GestionServicios token={token!} />}
+          <div className="animate-slide-up">
+            {tab === "usuarios" ? <GestionUsuarios token={token!} /> : <GestionServicios token={token!} />}
+          </div>
         </div>
       </main>
     </>
@@ -147,106 +170,202 @@ function GestionUsuarios({ token }: { token: string }) {
 
   return (
     <div>
-      {error && <p className="text-accent bg-rose/20 rounded-md px-4 py-2 mb-4 text-sm">{error}</p>}
+      {error && (
+        <div className="bg-rose/10 border border-rose/20 text-accent rounded-lg px-4 py-3 mb-6 text-sm flex items-center gap-2">
+          <AlertCircle className="w-5 h-5 text-rose" />
+          {error}
+        </div>
+      )}
 
-      <div className="flex justify-end mb-4">
+      <div className="flex justify-end mb-6">
         <button
           onClick={() => setMostrarForm(!mostrarForm)}
-          className="bg-primary hover:bg-accent transition text-white text-sm font-medium px-4 py-2 rounded-md"
+          className={`flex items-center gap-2 transition-all text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm ${
+            mostrarForm ? "bg-gray-500 hover:bg-gray-600" : "bg-primary hover:bg-primary-light"
+          }`}
         >
-          {mostrarForm ? "Cancelar" : "+ Nuevo usuario"}
+          {mostrarForm ? (
+            "Cancelar"
+          ) : (
+            <>
+              <Plus className="w-4 h-4" /> Nuevo usuario
+            </>
+          )}
         </button>
       </div>
 
       {mostrarForm && (
         <form
           onSubmit={handleCrear}
-          className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-6 grid sm:grid-cols-2 gap-4"
+          className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 grid sm:grid-cols-2 gap-5 animate-slide-up"
         >
-          <input
-            required
-            placeholder="Nombre"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <input
-            required
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <input
-            required
-            type="password"
-            placeholder="Contraseña"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <select
-          aria-label="Cambiar rol de usuario"
-            value={rol}
-            onChange={(e) => setRol(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            <option value="cliente">Cliente</option>
-            <option value="operador">Operador</option>
-            <option value="administrador">Administrador</option>
-          </select>
-          <button
-            type="submit"
-            disabled={enviando}
-            className="sm:col-span-2 bg-primary hover:bg-accent transition text-white text-sm font-medium py-2 rounded-md disabled:opacity-50"
-          >
-            {enviando ? "Creando..." : "Crear usuario"}
-          </button>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Nombre completo</label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Users className="h-4 w-4 text-gray-400" />
+              </div>
+              <input
+                required
+                placeholder="Ej. Juan Pérez"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                className="pl-10 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Correo electrónico</label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Mail className="h-4 w-4 text-gray-400" />
+              </div>
+              <input
+                required
+                type="email"
+                placeholder="juan@ejemplo.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="pl-10 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Contraseña</label>
+            <input
+              required
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Rol de sistema</label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <ShieldCheck className="h-4 w-4 text-gray-400" />
+              </div>
+              <select
+                aria-label="Seleccionar rol para nuevo usuario"
+                value={rol}
+                onChange={(e) => setRol(e.target.value)}
+                className="pl-10 appearance-none w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm cursor-pointer"
+              >
+                <option value="cliente">Cliente</option>
+                <option value="operador">Operador</option>
+                <option value="administrador">Administrador</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div className="sm:col-span-2 pt-2">
+            <button
+              type="submit"
+              disabled={enviando}
+              className="w-full bg-primary hover:bg-primary-light transition-all text-white text-sm font-medium py-2.5 rounded-lg disabled:opacity-50 shadow-sm shadow-primary/20"
+            >
+              {enviando ? "Creando usuario..." : "Registrar usuario"}
+            </button>
+          </div>
         </form>
       )}
 
       {cargando ? (
-        <p className="text-gray-500">Cargando...</p>
-      ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-dark text-white text-left">
+            <thead className="bg-gray-50/80 text-gray-500 uppercase text-xs font-semibold border-b border-gray-100">
               <tr>
-                <th className="px-4 py-3">Nombre</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Rol</th>
-                <th className="px-4 py-3">Acción</th>
+                <th className="px-6 py-4">Usuario</th>
+                <th className="px-6 py-4">Rol</th>
+                <th className="px-6 py-4 text-right">Acción</th>
               </tr>
             </thead>
             <tbody>
-              {usuarios.map((u) => (
-                <tr key={u.id} className="border-t border-gray-100">
-                  <td className="px-4 py-3">{u.nombre}</td>
-                  <td className="px-4 py-3">{u.email}</td>
-                  <td className="px-4 py-3">
-                    <select
-                      value={u.rol}
-                      onChange={(e) => handleCambiarRol(u.id, e.target.value)}
-                      className="border border-gray-300 rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
-                    >
-                      <option value="cliente">Cliente</option>
-                      <option value="operador">Operador</option>
-                      <option value="administrador">Administrador</option>
-                    </select>
+              {[1, 2, 3].map((i) => (
+                <tr key={i} className="animate-pulse border-b border-gray-50">
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-gray-200"></div>
+                      <div>
+                        <div className="h-4 bg-gray-200 rounded w-32 mb-1.5"></div>
+                        <div className="h-3 bg-gray-100 rounded w-24"></div>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <button
-                      onClick={() => handleEliminar(u.id)}
-                      className="text-xs font-medium text-accent hover:underline"
-                    >
-                      Eliminar
-                    </button>
-                  </td>
+                  <td className="px-6 py-4"><div className="h-8 bg-gray-200 rounded-lg w-32"></div></td>
+                  <td className="px-6 py-4 text-right"><div className="h-8 bg-gray-200 rounded-lg w-10 ml-auto"></div></td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left whitespace-nowrap">
+              <thead className="bg-gray-50/80 text-gray-500 uppercase text-xs font-semibold border-b border-gray-100">
+                <tr>
+                  <th scope="col" className="px-6 py-4 rounded-tl-xl">Usuario</th>
+                  <th scope="col" className="px-6 py-4">Rol en el sistema</th>
+                  <th scope="col" className="px-6 py-4 text-right rounded-tr-xl">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {usuarios.map((u) => (
+                  <tr key={u.id} className="hover:bg-gray-50/50 transition-colors group">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase">
+                          {u.nombre.charAt(0)}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-dark">{u.nombre}</div>
+                          <div className="text-xs text-gray-500">{u.email}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="relative w-40">
+                        <select
+                          aria-label={`Cambiar rol de ${u.nombre}`}
+                          value={u.rol}
+                          onChange={(e) => handleCambiarRol(u.id, e.target.value)}
+                          className="appearance-none w-full bg-white border border-gray-200 text-gray-700 rounded-lg px-3 py-1.5 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all hover:border-gray-300 cursor-pointer"
+                        >
+                          <option value="cliente">Cliente</option>
+                          <option value="operador">Operador</option>
+                          <option value="administrador">Administrador</option>
+                        </select>
+                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                          <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <button
+                        onClick={() => handleEliminar(u.id)}
+                        aria-label={`Eliminar usuario ${u.nombre}`}
+                        className="text-gray-400 hover:text-rose hover:bg-rose/10 p-2 rounded-lg transition-colors inline-flex items-center justify-center"
+                        title="Eliminar usuario"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {usuarios.length === 0 && (
+            <div className="p-10 text-center text-gray-500 flex flex-col items-center">
+              <Search className="w-8 h-8 text-gray-300 mb-3" />
+              No hay usuarios registrados.
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -321,96 +440,185 @@ function GestionServicios({ token }: { token: string }) {
 
   return (
     <div>
-      {error && <p className="text-accent bg-rose/20 rounded-md px-4 py-2 mb-4 text-sm">{error}</p>}
+      {error && (
+        <div className="bg-rose/10 border border-rose/20 text-accent rounded-lg px-4 py-3 mb-6 text-sm flex items-center gap-2">
+          <AlertCircle className="w-5 h-5 text-rose" />
+          {error}
+        </div>
+      )}
 
-      <div className="flex justify-end mb-4">
+      <div className="flex justify-end mb-6">
         <button
           onClick={() => setMostrarForm(!mostrarForm)}
-          className="bg-primary hover:bg-accent transition text-white text-sm font-medium px-4 py-2 rounded-md"
+          className={`flex items-center gap-2 transition-all text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm ${
+            mostrarForm ? "bg-gray-500 hover:bg-gray-600" : "bg-primary hover:bg-primary-light"
+          }`}
         >
-          {mostrarForm ? "Cancelar" : "+ Nuevo servicio"}
+          {mostrarForm ? (
+            "Cancelar"
+          ) : (
+            <>
+              <Plus className="w-4 h-4" /> Nuevo servicio
+            </>
+          )}
         </button>
       </div>
 
       {mostrarForm && (
         <form
           onSubmit={handleCrear}
-          className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-6 grid sm:grid-cols-2 gap-4"
+          className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 grid sm:grid-cols-2 gap-5 animate-slide-up"
         >
-          <input
-            required
-            placeholder="Nombre del servicio"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary sm:col-span-2"
-          />
-          <textarea
-            placeholder="Descripción"
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary sm:col-span-2"
-            rows={2}
-          />
-          <input
-            required
-            type="number"
-            min={5}
-            placeholder="Duración (minutos)"
-            value={duracionMinutos}
-            onChange={(e) => setDuracionMinutos(Number(e.target.value))}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <input
-            required
-            type="number"
-            step="0.01"
-            min={0}
-            placeholder="Precio (S/)"
-            value={precio}
-            onChange={(e) => setPrecio(Number(e.target.value))}
-            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <button
-            type="submit"
-            disabled={enviando}
-            className="sm:col-span-2 bg-primary hover:bg-accent transition text-white text-sm font-medium py-2 rounded-md disabled:opacity-50"
-          >
-            {enviando ? "Creando..." : "Crear servicio"}
-          </button>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Nombre del servicio</label>
+            <input
+              required
+              placeholder="Ej. Limpieza Dental"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Descripción</label>
+            <textarea
+              placeholder="Detalles sobre lo que incluye el servicio..."
+              value={descripcion}
+              onChange={(e) => setDescripcion(e.target.value)}
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm resize-none"
+              rows={3}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Duración (minutos)</label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Clock className="h-4 w-4 text-gray-400" />
+              </div>
+              <input
+                required
+                type="number"
+                min={5}
+                placeholder="30"
+                value={duracionMinutos}
+                onChange={(e) => setDuracionMinutos(Number(e.target.value))}
+                className="pl-10 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Precio (S/)</label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <DollarSign className="h-4 w-4 text-gray-400" />
+              </div>
+              <input
+                required
+                type="number"
+                step="0.01"
+                min={0}
+                placeholder="50.00"
+                value={precio}
+                onChange={(e) => setPrecio(Number(e.target.value))}
+                className="pl-10 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all shadow-sm"
+              />
+            </div>
+          </div>
+          <div className="sm:col-span-2 pt-2">
+            <button
+              type="submit"
+              disabled={enviando}
+              className="w-full bg-primary hover:bg-primary-light transition-all text-white text-sm font-medium py-2.5 rounded-lg disabled:opacity-50 shadow-sm shadow-primary/20"
+            >
+              {enviando ? "Creando servicio..." : "Guardar servicio"}
+            </button>
+          </div>
         </form>
       )}
 
       {cargando ? (
-        <p className="text-gray-500">Cargando...</p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm animate-pulse">
+              <div className="flex justify-between items-center mb-4">
+                <div className="h-5 bg-gray-200 rounded w-1/2"></div>
+                <div className="h-5 bg-gray-100 rounded-full w-16"></div>
+              </div>
+              <div className="h-4 bg-gray-100 rounded w-full mb-2"></div>
+              <div className="h-4 bg-gray-100 rounded w-3/4 mb-6"></div>
+              <div className="flex gap-2">
+                <div className="h-8 bg-gray-200 rounded-lg w-1/2"></div>
+                <div className="h-8 bg-gray-200 rounded-lg w-1/2"></div>
+              </div>
+            </div>
+          ))}
+        </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {servicios.map((s) => (
-            <div key={s.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-              <div className="flex justify-between items-start mb-2">
-                <h3 className="font-semibold text-dark">{s.nombre}</h3>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {servicios.map((s, index) => (
+            <div 
+              key={s.id} 
+              className={`bg-white rounded-2xl shadow-sm border border-gray-100 p-6 transition-all duration-300 animate-slide-up relative overflow-hidden group ${!s.activo ? 'opacity-70 grayscale-[20%]' : ''}`}
+              style={{ animationDelay: `${index * 0.05}s` }}
+            >
+              {!s.activo && (
+                <div className="absolute top-0 right-0 left-0 h-1 bg-gray-300"></div>
+              )}
+              {s.activo && (
+                <div className="absolute top-0 right-0 left-0 h-1 bg-primary"></div>
+              )}
+              
+              <div className="flex justify-between items-start mb-3 mt-1">
+                <h3 className="font-bold text-dark text-lg pr-4">{s.nombre}</h3>
                 <span
-                  className={`text-xs font-medium px-2 py-1 rounded-full ${
-                    s.activo ? "bg-primary-light/40 text-primary" : "bg-gray-200 text-gray-500"
+                  className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${
+                    s.activo ? "bg-primary-light/20 text-primary" : "bg-gray-100 text-gray-500"
                   }`}
                 >
                   {s.activo ? "Activo" : "Inactivo"}
                 </span>
               </div>
-              <p className="text-sm text-gray-500 mb-3">{s.descripcion}</p>
-              <div className="flex justify-between text-sm text-gray-600 mb-4">
-                <span>S/ {Number(s.precio).toFixed(2)}</span>
-                <span>{s.duracionMinutos} min</span>
+              <p className="text-sm text-gray-500 mb-5 leading-relaxed line-clamp-3 min-h-[60px]">{s.descripcion}</p>
+              
+              <div className="flex justify-between text-sm text-gray-600 mb-5 pb-5 border-b border-gray-50">
+                <div className="flex items-center gap-1.5 font-bold text-dark">
+                  <DollarSign className="w-4 h-4 text-primary" />
+                  {Number(s.precio).toFixed(2)}
+                </div>
+                <div className="flex items-center gap-1.5 font-medium text-gray-500">
+                  <Clock className="w-4 h-4 text-gray-400" />
+                  {s.duracionMinutos} min
+                </div>
               </div>
-              <div className="flex gap-3 text-xs font-medium">
-                <button onClick={() => handleToggleActivo(s)} className="text-primary hover:underline">
+              
+              <div className="flex gap-3 text-sm font-medium">
+                <button 
+                  onClick={() => handleToggleActivo(s)} 
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg border transition-colors ${
+                    s.activo 
+                      ? "border-gray-200 text-gray-600 hover:bg-gray-50" 
+                      : "border-primary/30 text-primary hover:bg-primary/5"
+                  }`}
+                >
+                  <Power className="w-4 h-4" />
                   {s.activo ? "Desactivar" : "Activar"}
                 </button>
-                <button onClick={() => handleEliminar(s.id)} className="text-accent hover:underline">
-                  Eliminar
+                <button 
+                  onClick={() => handleEliminar(s.id)} 
+                  aria-label={`Eliminar servicio ${s.nombre}`}
+                  className="px-3 border border-gray-200 text-gray-400 hover:text-rose hover:bg-rose/5 hover:border-rose/30 rounded-lg transition-colors flex items-center justify-center"
+                >
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             </div>
           ))}
+          {servicios.length === 0 && (
+            <div className="sm:col-span-2 lg:col-span-3 p-10 text-center text-gray-500 flex flex-col items-center">
+              <LayoutList className="w-8 h-8 text-gray-300 mb-3" />
+              No hay servicios registrados.
+            </div>
+          )}
         </div>
       )}
     </div>
